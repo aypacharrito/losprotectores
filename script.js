@@ -2,32 +2,23 @@ const menuButton = document.querySelector('.menu-button');
 const mainNav = document.querySelector('.main-nav');
 
 if (menuButton && mainNav) {
-  menuButton.addEventListener('click', () => {
-    const isOpen = mainNav.classList.toggle('open');
-    menuButton.setAttribute('aria-expanded', String(isOpen));
+  const setOpen = (open) => {
+    mainNav.classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  menuButton.addEventListener('click', () => setOpen(!mainNav.classList.contains('open')));
+  mainNav.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+  document.addEventListener('click', (event) => {
+    if (!mainNav.contains(event.target) && !menuButton.contains(event.target)) setOpen(false);
   });
-
-  mainNav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      mainNav.classList.remove('open');
-      menuButton.setAttribute('aria-expanded', 'false');
-    });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mainNav.classList.contains('open')) { setOpen(false); menuButton.focus(); }
   });
 }
 
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-
-document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 
 const form = document.getElementById('consultation-form');
 if (form) {
